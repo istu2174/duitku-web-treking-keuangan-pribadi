@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import Modal from './Modal.jsx';
-import { PALET_WARNA } from '../lib/format.js';
+import { PALET_WARNA, warnaKategori } from '../lib/format.js';
 import { api } from '../lib/api.js';
 import { useToast } from './Toast.jsx';
+import Ikon from './Ikon.jsx';
 
-/** Form tambah/edit kategori + pemilih warna pastel. */
+/** Form tambah/edit kategori + pemilih warna. */
 export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimpan }) {
   const toast = useToast();
   const modeEdit = Boolean(kategori?.id);
@@ -20,7 +21,7 @@ export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimp
     if (kategori) {
       setNama(kategori.nama);
       setTipe(kategori.tipe);
-      setWarna(kategori.warna || PALET_WARNA[0]);
+      setWarna(warnaKategori(kategori.warna) || PALET_WARNA[0]);
     } else {
       setNama('');
       setTipe(tipeAwal || 'Pengeluaran');
@@ -60,7 +61,7 @@ export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimp
       subjudul={
         modeEdit
           ? 'Ganti nama atau warnanya. Transaksi lama ikut menyesuaikan.'
-          : 'Bikin kategori sesuai gaya kamu.'
+          : 'Kasih nama dan warna biar gampang dikenali.'
       }
     >
       <form onSubmit={simpan} className="space-y-4">
@@ -83,21 +84,19 @@ export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimp
         {!modeEdit && (
           <div>
             <span className="label">Tipe</span>
-            <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-lembut">
+            <div className="segmen">
               {['Pemasukan', 'Pengeluaran'].map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTipe(t)}
-                  className={`rounded-xl px-3 py-2 text-sm font-medium transition-all ${
-                    tipe === t
-                      ? t === 'Pemasukan'
-                        ? 'bg-mint text-white'
-                        : 'bg-coral text-white'
-                      : 'text-inkl hover:text-ink'
-                  }`}
+                  aria-pressed={tipe === t}
+                  className={`segmen-item flex items-center justify-center gap-2 py-2 ${tipe === t ? 'segmen-aktif' : ''}`}
                 >
-                  {t === 'Pemasukan' ? '💰 Pemasukan' : '💸 Pengeluaran'}
+                  <span
+                    className={`h-2 w-2 rounded-full ${t === 'Pemasukan' ? 'bg-mint' : 'bg-coral'}`}
+                  />
+                  {t}
                 </button>
               ))}
             </div>
@@ -106,7 +105,7 @@ export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimp
 
         <div>
           <span className="label">Warna</span>
-          <div className="flex flex-wrap gap-2 rounded-2xl bg-white p-3 shadow-lembut">
+          <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
             {PALET_WARNA.map((w) => (
               <button
                 key={w}
@@ -114,18 +113,21 @@ export default function KategoriForm({ open, onClose, kategori, tipeAwal, onSimp
                 onClick={() => setWarna(w)}
                 title={w}
                 aria-label={`Pilih warna ${w}`}
-                className={`h-9 w-9 rounded-xl transition-transform duration-150 ${
-                  warna === w ? 'scale-110 ring-2 ring-ink/25 ring-offset-2' : 'hover:scale-105'
+                aria-pressed={warna === w}
+                className={`grid aspect-square place-items-center rounded-lg text-white transition-transform duration-150 hover:scale-105 ${
+                  warna === w ? 'ring-2 ring-ink ring-offset-2' : ''
                 }`}
                 style={{ backgroundColor: w }}
-              />
+              >
+                {warna === w && <Ikon nama="cek" className="h-4 w-4" />}
+              </button>
             ))}
           </div>
         </div>
 
-        {error && <p className="rounded-2xl bg-corals px-4 py-3 text-sm text-coralink">{error}</p>}
+        {error && <p className="rounded-lg bg-corals px-4 py-3 text-sm text-coralink">{error}</p>}
 
-        <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-white/70 bg-krem/95 px-5 pb-1 pt-3 backdrop-blur md:-mx-6 md:px-6">
+        <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-garis bg-white px-5 pb-1 pt-4 md:-mx-6 md:px-6">
           <button type="button" onClick={onClose} className="tombol-lembut flex-1">
             Batal
           </button>

@@ -30,15 +30,14 @@ export function ToastProvider({ children }) {
         {daftar.map((t) => (
           <div
             key={t.id}
-            className={`animate-muncul pointer-events-auto max-w-sm rounded-2xl px-4 py-3 text-sm font-medium shadow-naik ${
-              t.tipe === 'error'
-                ? 'bg-coral text-white'
-                : t.tipe === 'info'
-                  ? 'bg-lavender text-white'
-                  : 'bg-mint text-white'
-            }`}
+            role="status"
+            className="animate-muncul pointer-events-auto flex max-w-sm items-center gap-2.5 rounded-lg bg-ink px-4 py-3 text-sm text-white shadow-naik"
           >
-            {t.tipe === 'error' ? '😕 ' : t.tipe === 'info' ? 'ℹ️ ' : '✅ '}
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                t.tipe === 'error' ? 'bg-coral' : t.tipe === 'info' ? 'bg-white/60' : 'bg-mint'
+              }`}
+            />
             {t.pesan}
           </div>
         ))}

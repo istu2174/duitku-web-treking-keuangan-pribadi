@@ -9,13 +9,7 @@
   }
 
   body {
-    @apply bg-krem text-ink font-sans antialiased;
-    /* Gradasi lembut biar nggak flat */
-    background-image:
-      radial-gradient(circle at 12% 0%, rgba(255, 217, 125, 0.22), transparent 42%),
-      radial-gradient(circle at 92% 8%, rgba(184, 169, 240, 0.18), transparent 38%),
-      radial-gradient(circle at 50% 100%, rgba(126, 214, 181, 0.16), transparent 42%);
-    background-attachment: fixed;
+    @apply bg-[#FAFAF8] text-ink font-sans antialiased;
   }
 
   /* Angka nominal lebih rapi */
@@ -26,49 +20,71 @@
 
 @layer components {
   .kartu {
-    @apply bg-white/85 backdrop-blur-sm rounded-3xl shadow-lembut;
+    @apply rounded-xl border border-garis bg-white;
   }
 
   .tombol {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium
-           transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-mint/30
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium
+           transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20
+           focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
   }
 
   .tombol-utama {
-    @apply tombol bg-mint text-white shadow-tombol hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0;
+    @apply tombol bg-ink text-white hover:bg-ink/85;
   }
 
   .tombol-lembut {
-    @apply tombol bg-white text-ink/80 shadow-lembut hover:bg-krem hover:text-ink;
+    @apply tombol border border-garis bg-white text-ink hover:bg-krem;
   }
 
   .tombol-bahaya {
-    @apply tombol bg-corals text-coral hover:bg-coral hover:text-white;
+    @apply tombol bg-corals text-coralink hover:bg-coral hover:text-white;
+  }
+
+  .tombol-ikon {
+    @apply grid h-9 w-9 place-items-center rounded-lg text-inkl transition-colors hover:bg-krem hover:text-ink
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20;
   }
 
   .input {
-    @apply w-full rounded-2xl bg-white px-4 py-3 text-sm text-ink placeholder:text-inkl/60
-           shadow-lembut outline-none transition-all duration-200
-           focus:ring-4 focus:ring-lavender/25;
+    @apply h-10 w-full rounded-lg border border-garis bg-white px-3 text-sm text-ink placeholder:text-inkl/70
+           outline-none transition-colors duration-150 hover:border-ink/25
+           focus:border-ink/40 focus:ring-2 focus:ring-ink/10;
   }
 
   .label {
-    @apply mb-1.5 block text-xs font-medium text-inkl;
+    @apply mb-1.5 block text-[13px] font-medium text-ink;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium;
+  }
+
+  /* Segmented control: track abu, item aktif putih */
+  .segmen {
+    @apply grid grid-flow-col auto-cols-fr gap-1 rounded-lg bg-krem p-1;
+  }
+  .segmen-item {
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-inkl transition-colors hover:text-ink;
+  }
+  .segmen-aktif {
+    @apply bg-white text-ink shadow-[0_1px_2px_rgba(26,26,25,0.08)] ring-1 ring-garis;
+  }
+
+  .judul-halaman {
+    @apply text-2xl font-semibold tracking-tight text-ink;
+  }
+  .judul-kartu {
+    @apply text-sm font-medium text-ink;
   }
 }
 
-/* Scrollbar tipis biar tetap santai */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #e8dfd3;
+  background: #dddcd7;
   border-radius: 99px;
 }
 ::-webkit-scrollbar-track {

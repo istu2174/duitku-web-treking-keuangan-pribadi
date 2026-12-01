@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
-import { emojiKategori, formatRupiah, formatTanggal } from '../lib/format.js';
+import { formatRupiah, formatTanggal, warnaKategori } from '../lib/format.js';
 import Modal from '../components/Modal.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import TransaksiForm from '../components/TransaksiForm.jsx';
 import { useToast } from '../components/Toast.jsx';
+import Ikon from '../components/Ikon.jsx';
+import AvatarKategori from '../components/AvatarKategori.jsx';
 
 const FILTER_AWAL = {
   q: '',
@@ -17,15 +19,14 @@ const FILTER_AWAL = {
   order: 'desc',
 };
 
-/** Chip kategori berwarna, dipakai di tabel & kartu mobile. */
-function ChipKategori({ nama, warna, tipe }) {
+/** Nama kategori dengan titik warnanya. */
+function ChipKategori({ nama, warna }) {
   return (
-    <span
-      className="chip max-w-full"
-      style={{ backgroundColor: `${warna}33`, color: '#4A4038' }}
-      title={nama}
-    >
-      <span>{emojiKategori(nama, tipe)}</span>
+    <span className="inline-flex max-w-full items-center gap-2 text-sm text-ink" title={nama}>
+      <span
+        className="h-2 w-2 shrink-0 rounded-full"
+        style={{ backgroundColor: warnaKategori(warna) }}
+      />
       <span className="truncate">{nama}</span>
     </span>
   );
@@ -119,8 +120,8 @@ export default function Transaksi() {
   };
 
   const panahSort = (kunci) => {
-    if (filter.sort !== kunci) return '↕';
-    return filter.order === 'asc' ? '↑' : '↓';
+    if (filter.sort !== kunci) return 'urut';
+    return filter.order === 'asc' ? 'naik' : 'turun';
   };
 
   const opsiKategoriFilter = useMemo(
@@ -169,35 +170,54 @@ export default function Transaksi() {
     <div className="space-y-5">
       <header className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink md:text-2xl">Transaksi 🧾</h1>
-          <p className="mt-1 text-xs text-inkl">
-            Semua pemasukan & pengeluaran yang pernah dicatat.
+          <h1 className="judul-halaman">Transaksi</h1>
+          <p className="mt-1 text-sm text-inkl">
+            Semua pemasukan dan pengeluaran yang pernah dicatat.
           </p>
         </div>
         <button type="button" onClick={bukaTambah} className="tombol-utama hidden md:inline-flex">
-          ＋ Catat
+          <Ikon nama="tambah" /> Catat transaksi
         </button>
       </header>
 
       {/* Filter */}
-      <section className="kartu space-y-3 p-4">
-        <div className="relative">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-inkl">
-            🔍
-          </span>
-          <input
-            type="search"
-            className="input pl-10"
-            placeholder="Cari catatan atau kategori…"
-            value={cari}
-            onChange={(e) => setCari(e.target.value)}
-          />
+      <section className="space-y-2">
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Ikon
+              nama="cari"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-inkl"
+            />
+            <input
+              type="search"
+              aria-label="Cari transaksi"
+              className="input pl-9"
+              placeholder="Cari catatan atau kategori…"
+              value={cari}
+              onChange={(e) => setCari(e.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Urutkan"
+            className="input w-auto shrink-0"
+            value={`${filter.sort}-${filter.order}`}
+            onChange={(e) => {
+              const [sort, order] = e.target.value.split('-');
+              setFilter((f) => ({ ...f, sort, order }));
+              setHalaman(1);
+            }}
+          >
+            <option value="tanggal-desc">Tanggal terbaru</option>
+            <option value="tanggal-asc">Tanggal terlama</option>
+            <option value="nominal-desc">Nominal terbesar</option>
+            <option value="nominal-asc">Nominal terkecil</option>
+          </select>
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <select
             aria-label="Filter tipe"
-            className="input py-2.5 text-xs"
+            className="input"
             value={filter.tipe}
             onChange={(e) => {
               ubahFilter('tipe', e.target.value);
@@ -205,13 +225,13 @@ export default function Transaksi() {
             }}
           >
             <option value="">Semua tipe</option>
-            <option value="Pemasukan">💰 Pemasukan</option>
-            <option value="Pengeluaran">💸 Pengeluaran</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
           </select>
 
           <select
             aria-label="Filter kategori"
-            className="input py-2.5 text-xs"
+            className="input"
             value={filter.kategori}
             onChange={(e) => ubahFilter('kategori', e.target.value)}
           >
@@ -226,47 +246,29 @@ export default function Transaksi() {
           <input
             type="date"
             aria-label="Dari tanggal"
-            className="input py-2.5 text-xs"
+            className="input"
             value={filter.dari}
             onChange={(e) => ubahFilter('dari', e.target.value)}
           />
           <input
             type="date"
             aria-label="Sampai tanggal"
-            className="input py-2.5 text-xs"
+            className="input"
             value={filter.ke}
             onChange={(e) => ubahFilter('ke', e.target.value)}
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Urutkan"
-            className="input w-auto flex-1 py-2.5 text-xs md:flex-none"
-            value={`${filter.sort}-${filter.order}`}
-            onChange={(e) => {
-              const [sort, order] = e.target.value.split('-');
-              setFilter((f) => ({ ...f, sort, order }));
-              setHalaman(1);
-            }}
-          >
-            <option value="tanggal-desc">Tanggal terbaru</option>
-            <option value="tanggal-asc">Tanggal terlama</option>
-            <option value="nominal-desc">Nominal terbesar</option>
-            <option value="nominal-asc">Nominal terkecil</option>
-          </select>
-
-          {adaFilter && (
-            <button type="button" onClick={resetFilter} className="tombol-lembut py-2 text-xs">
-              ✕ Reset filter
-            </button>
-          )}
-        </div>
+        {adaFilter && (
+          <button type="button" onClick={resetFilter} className="tombol h-9 px-2 text-inkl hover:text-ink">
+            <Ikon nama="tutup" /> Reset filter
+          </button>
+        )}
       </section>
 
       {error && (
         <div className="kartu flex items-center justify-between gap-3 p-4 text-sm text-coralink">
-          <span>😕 {error}</span>
+          <span>{error}</span>
           <button type="button" onClick={muatTransaksi} className="tombol-bahaya">
             Coba lagi
           </button>
@@ -279,10 +281,7 @@ export default function Transaksi() {
           <div className="grid h-40 place-items-center text-sm text-inkl">Memuat transaksi…</div>
         ) : data.items.length === 0 ? (
           <EmptyState
-            ikon={adaFilter ? '🔍' : '📝'}
-            judul={
-              adaFilter ? 'Nggak ada yang cocok nih' : 'Belum ada transaksi nih, yuk catat yang pertama!'
-            }
+            judul={adaFilter ? 'Nggak ada yang cocok' : 'Belum ada transaksi'}
             pesan={
               adaFilter
                 ? 'Coba ubah kata kunci atau filternya.'
@@ -295,7 +294,7 @@ export default function Transaksi() {
                 </button>
               ) : (
                 <button type="button" onClick={bukaTambah} className="tombol-utama">
-                  ＋ Catat transaksi
+                  <Ikon nama="tambah" /> Catat transaksi
                 </button>
               )
             }
@@ -303,43 +302,42 @@ export default function Transaksi() {
         ) : (
           <>
             {/* Mobile */}
-            <ul className="divide-y divide-krem md:hidden">
+            <ul className="divide-y divide-garis md:hidden">
               {data.items.map((t) => (
-                <li key={t.id} className="p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <ChipKategori nama={t.kategori} warna={t.warna} tipe={t.tipe} />
-                      </div>
-                      <p className="mt-1.5 truncate text-xs text-inkl">
+                <li key={t.id} className="flex items-center pr-1">
+                  <button
+                    type="button"
+                    onClick={() => bukaEdit(t)}
+                    className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2 text-left transition-colors active:bg-krem"
+                    aria-label={`Edit transaksi ${t.catatan || t.kategori}`}
+                  >
+                    <AvatarKategori nama={t.kategori} warna={t.warna} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-ink">
+                        {t.catatan || t.kategori}
+                      </span>
+                      <span className="block truncate text-xs text-inkl">
+                        {t.catatan ? `${t.kategori} · ` : ''}
                         {formatTanggal(t.tanggal)}
-                        {t.catatan ? ` · ${t.catatan}` : ''}
-                      </p>
-                    </div>
+                      </span>
+                    </span>
                     <span
-                      className={`tabular shrink-0 text-sm font-semibold ${
-                        t.tipe === 'Pemasukan' ? 'text-mintink' : 'text-coralink'
+                      className={`tabular shrink-0 text-sm font-medium ${
+                        t.tipe === 'Pemasukan' ? 'text-mintink' : 'text-ink'
                       }`}
                     >
-                      {t.tipe === 'Pemasukan' ? '+' : '−'} {formatRupiah(t.nominal)}
+                      {t.tipe === 'Pemasukan' ? '+' : '−'}
+                      {formatRupiah(t.nominal)}
                     </span>
-                  </div>
-                  <div className="mt-2 flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => bukaEdit(t)}
-                      className="rounded-full bg-krem px-3 py-1.5 text-xs font-medium text-ink"
-                    >
-                      ✏️ Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAkanHapus(t)}
-                      className="rounded-full bg-corals px-3 py-1.5 text-xs font-medium text-coralink"
-                    >
-                      🗑️ Hapus
-                    </button>
-                  </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAkanHapus(t)}
+                    className="tombol-ikon h-11 w-10 shrink-0 hover:bg-corals hover:text-coralink"
+                    aria-label="Hapus transaksi"
+                  >
+                    <Ikon nama="hapus" />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -348,34 +346,36 @@ export default function Transaksi() {
             <div className="hidden md:block">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-inkl">
-                    <th className="px-5 py-3 font-medium">
+                  <tr className="border-b border-garis bg-krem/60 text-left text-xs text-inkl">
+                    <th className="px-5 py-2.5 font-medium">
                       <button
                         type="button"
                         onClick={() => toggleSort('tanggal')}
                         className="inline-flex items-center gap-1 transition-colors hover:text-ink"
                       >
-                        Tanggal <span className="text-[10px]">{panahSort('tanggal')}</span>
+                        Tanggal <Ikon nama={panahSort('tanggal')} className="h-3.5 w-3.5" />
                       </button>
                     </th>
-                    <th className="px-3 py-3 font-medium">Kategori</th>
-                    <th className="px-3 py-3 font-medium">Catatan</th>
-                    <th className="px-3 py-3 text-right font-medium">
+                    <th className="px-3 py-2.5 font-medium">Kategori</th>
+                    <th className="px-3 py-2.5 font-medium">Catatan</th>
+                    <th className="px-3 py-2.5 text-right font-medium">
                       <button
                         type="button"
                         onClick={() => toggleSort('nominal')}
                         className="inline-flex items-center gap-1 transition-colors hover:text-ink"
                       >
-                        Nominal <span className="text-[10px]">{panahSort('nominal')}</span>
+                        Nominal <Ikon nama={panahSort('nominal')} className="h-3.5 w-3.5" />
                       </button>
                     </th>
-                    <th className="px-5 py-3 text-right font-medium">Aksi</th>
+                    <th className="px-5 py-2.5 text-right font-medium">
+                      <span className="sr-only">Aksi</span>
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-krem">
+                <tbody className="divide-y divide-garis">
                   {data.items.map((t) => (
-                    <tr key={t.id} className="transition-colors hover:bg-krem/60">
-                      <td className="whitespace-nowrap px-5 py-3 text-inkl">
+                    <tr key={t.id} className="group transition-colors hover:bg-krem/50">
+                      <td className="tabular whitespace-nowrap px-5 py-3 text-inkl">
                         {formatTanggal(t.tanggal)}
                       </td>
                       <td className="px-3 py-3">
@@ -385,29 +385,32 @@ export default function Transaksi() {
                         {t.catatan || '—'}
                       </td>
                       <td
-                        className={`tabular whitespace-nowrap px-3 py-3 text-right font-semibold ${
-                          t.tipe === 'Pemasukan' ? 'text-mintink' : 'text-coralink'
+                        className={`tabular whitespace-nowrap px-3 py-3 text-right font-medium ${
+                          t.tipe === 'Pemasukan' ? 'text-mintink' : 'text-ink'
                         }`}
                       >
-                        {t.tipe === 'Pemasukan' ? '+' : '−'} {formatRupiah(t.nominal)}
+                        {t.tipe === 'Pemasukan' ? '+' : '−'}
+                        {formatRupiah(t.nominal)}
                       </td>
                       <td className="px-5 py-3 text-right">
-                        <div className="inline-flex gap-1">
+                        <div className="inline-flex gap-0.5 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                           <button
                             type="button"
                             onClick={() => bukaEdit(t)}
-                            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-krem"
+                            className="tombol-ikon h-8 w-8"
                             title="Edit"
+                            aria-label="Edit transaksi"
                           >
-                            ✏️
+                            <Ikon nama="edit" />
                           </button>
                           <button
                             type="button"
                             onClick={() => setAkanHapus(t)}
-                            className="grid h-8 w-8 place-items-center rounded-full transition-colors hover:bg-corals"
+                            className="tombol-ikon h-8 w-8 hover:bg-corals hover:text-coralink"
                             title="Hapus"
+                            aria-label="Hapus transaksi"
                           >
-                            🗑️
+                            <Ikon nama="hapus" />
                           </button>
                         </div>
                       </td>
@@ -418,7 +421,7 @@ export default function Transaksi() {
             </div>
 
             {/* Pagination */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-krem px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-garis px-4 py-3">
               <p className="text-xs text-inkl">
                 Menampilkan {mulai}–{selesai} dari {data.total} transaksi
               </p>
@@ -427,9 +430,9 @@ export default function Transaksi() {
                   type="button"
                   onClick={() => setHalaman((h) => Math.max(1, h - 1))}
                   disabled={data.page <= 1}
-                  className="tombol-lembut px-3 py-1.5 text-xs"
+                  className="tombol-lembut h-8 px-2.5 text-xs"
                 >
-                  ← Sebelumnya
+                  <Ikon nama="kiri" className="h-3.5 w-3.5" /> Sebelumnya
                 </button>
                 <span className="tabular px-1 text-xs text-inkl">
                   {data.page} / {data.totalPages}
@@ -438,9 +441,9 @@ export default function Transaksi() {
                   type="button"
                   onClick={() => setHalaman((h) => Math.min(data.totalPages, h + 1))}
                   disabled={data.page >= data.totalPages}
-                  className="tombol-lembut px-3 py-1.5 text-xs"
+                  className="tombol-lembut h-8 px-2.5 text-xs"
                 >
-                  Berikutnya →
+                  Berikutnya <Ikon nama="kanan" className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
@@ -461,12 +464,12 @@ export default function Transaksi() {
         open={Boolean(akanHapus)}
         onClose={() => setAkanHapus(null)}
         judul="Hapus transaksi ini?"
-        subjudul="Data yang dihapus nggak bisa dibalikin ya."
+        subjudul="Data yang dihapus nggak bisa dibalikin."
         lebar="md:max-w-md"
       >
         {akanHapus && (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white p-4 text-sm shadow-lembut">
+            <div className="rounded-lg border border-garis bg-white p-4 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <ChipKategori
                   nama={akanHapus.kategori}
@@ -474,8 +477,8 @@ export default function Transaksi() {
                   tipe={akanHapus.tipe}
                 />
                 <span
-                  className={`tabular font-semibold ${
-                    akanHapus.tipe === 'Pemasukan' ? 'text-mintink' : 'text-coralink'
+                  className={`tabular font-medium ${
+                    akanHapus.tipe === 'Pemasukan' ? 'text-mintink' : 'text-ink'
                   }`}
                 >
                   {formatRupiah(akanHapus.nominal)}
@@ -498,7 +501,7 @@ export default function Transaksi() {
                 type="button"
                 onClick={hapus}
                 disabled={sedangHapus}
-                className="tombol flex-1 bg-coral text-white hover:brightness-105"
+                className="tombol flex-1 bg-coral text-white hover:bg-coralink"
               >
                 {sedangHapus ? 'Menghapus…' : 'Ya, hapus'}
               </button>

@@ -30,8 +30,24 @@ export const NAMA_BULAN_SINGKAT = [
   'Des',
 ];
 
-/** 12 warna pastel untuk dipilih saat bikin kategori. */
+/** 12 warna kategori (tanpa ungu). */
 export const PALET_WARNA = [
+  '#10B981',
+  '#14B8A6',
+  '#06B6D4',
+  '#F97316',
+  '#3B82F6',
+  '#F43F5E',
+  '#475569',
+  '#A8A29E',
+  '#0EA5E9',
+  '#F59E0B',
+  '#EAB308',
+  '#84CC16',
+];
+
+/** Palet pastel versi lama, urutannya sejajar dengan PALET_WARNA. */
+const PALET_LAMA = [
   '#7ED6B5',
   '#A8E6CF',
   '#9BD9C6',
@@ -46,35 +62,10 @@ export const PALET_WARNA = [
   '#CDEAC0',
 ];
 
-/** Emoji lucu berdasarkan nama kategori (fallback ke 💰/💸). */
-const EMOJI_KATEGORI = [
-  ['makan', '🍜'],
-  ['minum', '🍜'],
-  ['kopi', '☕'],
-  ['transport', '🚌'],
-  ['bensin', '⛽'],
-  ['belanja', '🛍️'],
-  ['tagihan', '🧾'],
-  ['listrik', '💡'],
-  ['internet', '🌐'],
-  ['hiburan', '🎮'],
-  ['nonton', '🎬'],
-  ['kesehatan', '💊'],
-  ['olahraga', '🏃'],
-  ['pendidikan', '📚'],
-  ['gaji', '💼'],
-  ['saku', '👛'],
-  ['freelance', '💻'],
-  ['bonus', '🎁'],
-  ['tabungan', '🏦'],
-  ['lainnya', '✨'],
-];
-
-export function emojiKategori(nama = '', tipe = 'Pengeluaran') {
-  const cari = String(nama).toLowerCase();
-  const ketemu = EMOJI_KATEGORI.find(([kata]) => cari.includes(kata));
-  if (ketemu) return ketemu[1];
-  return tipe === 'Pemasukan' ? '💰' : '💸';
+/** Kategori lama masih menyimpan warna pastel: tampilkan padanannya di palet baru. */
+export function warnaKategori(hex = '') {
+  const i = PALET_LAMA.indexOf(String(hex).toUpperCase());
+  return i === -1 ? hex : PALET_WARNA[i];
 }
 
 export function formatRupiah(angka) {
