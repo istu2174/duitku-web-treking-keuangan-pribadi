@@ -213,13 +213,13 @@ curl -X POST http://localhost:3001/api/transaksi \
 
 | Token | Hex | Dipakai untuk |
 |---|---|---|
-| Krem | `#FFFBF5` | Background |
-| Mint | `#7ED6B5` | Pemasukan, aksi utama |
-| Coral | `#FF9B85` | Pengeluaran |
-| Lavender | `#B8A9F0` | Aksen, navigasi aktif |
-| Kuning | `#FFD97D` | Aksen tambahan |
+| Latar | `#FAFAF8` | Background halaman |
+| Ink | `#1A1A19` | Teks utama, tombol utama |
+| Garis | `#E7E6E2` | Border kartu & input |
+| Mint | `#0F9F6E` | Pemasukan |
+| Coral | `#E5484D` | Pengeluaran, aksi hapus |
 
-Font: **Poppins** (fallback Nunito / system sans).
+Font: **Geist** (fallback Inter / system sans). Ikon garis inline di `client/src/components/Ikon.jsx`.
 
 ---
 

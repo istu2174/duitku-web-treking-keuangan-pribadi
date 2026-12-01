@@ -49,7 +49,7 @@ export default function AkunForm({ open, onClose, nama: namaAktif }) {
 
   if (namaAktif) {
     return (
-      <Modal open={open} onClose={onClose} judul="Akun kamu" subjudul="Data tersimpan online & sinkron di semua device.">
+      <Modal open={open} onClose={onClose} judul="Akun kamu" subjudul="Data tersimpan online dan sinkron di semua device.">
         <p className="kartu p-4 text-sm text-ink">
           Masuk sebagai <span className="font-semibold">{namaAktif}</span>
         </p>
@@ -65,10 +65,10 @@ export default function AkunForm({ open, onClose, nama: namaAktif }) {
       open={open}
       onClose={onClose}
       judul={mode === 'masuk' ? 'Masuk' : 'Daftar akun'}
-      subjudul="Biar datamu tersimpan online & sama di HP maupun laptop."
+      subjudul="Biar datamu tersimpan online dan sama di HP maupun laptop."
     >
       <form onSubmit={kirim} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-lembut">
+        <div className="segmen">
           {[
             ['masuk', 'Masuk'],
             ['daftar', 'Daftar'],
@@ -80,9 +80,8 @@ export default function AkunForm({ open, onClose, nama: namaAktif }) {
                 setMode(m);
                 setError('');
               }}
-              className={`rounded-xl px-3 py-2 text-sm font-medium transition-all ${
-                mode === m ? 'bg-mint text-white' : 'text-inkl hover:text-ink'
-              }`}
+              aria-pressed={mode === m}
+              className={`segmen-item py-2 ${mode === m ? 'segmen-aktif' : ''}`}
             >
               {label}
             </button>
@@ -122,13 +121,13 @@ export default function AkunForm({ open, onClose, nama: namaAktif }) {
         </div>
 
         {mode === 'daftar' && (
-          <p className="text-[11px] leading-relaxed text-inkl">
+          <p className="text-xs leading-relaxed text-inkl">
             Catatan yang sudah ada di browser ini ikut masuk ke akun barumu. Sandi nggak bisa
-            di-reset, jadi jangan lupa ya.
+            di-reset, jadi simpan baik-baik.
           </p>
         )}
 
-        {error && <p className="rounded-2xl bg-corals px-4 py-3 text-sm text-coralink">{error}</p>}
+        {error && <p className="rounded-lg bg-corals px-4 py-3 text-sm text-coralink">{error}</p>}
 
         <button type="submit" disabled={proses} className="tombol-utama w-full">
           {proses ? 'Sebentar…' : mode === 'masuk' ? 'Masuk' : 'Daftar'}

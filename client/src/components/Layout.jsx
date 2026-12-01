@@ -3,33 +3,30 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LOKAL, api } from '../lib/api.js';
 import { db, namaDariSesi } from '../lib/supabase.js';
 import AkunForm from './AkunForm.jsx';
+import Ikon from './Ikon.jsx';
 import { useToast } from './Toast.jsx';
 
 const MENU = [
-  { ke: '/', label: 'Dashboard', ikon: '🏠' },
-  { ke: '/transaksi', label: 'Transaksi', ikon: '🧾' },
-  { ke: '/kategori', label: 'Kategori', ikon: '🏷️' },
+  { ke: '/', label: 'Ringkasan', ikon: 'beranda' },
+  { ke: '/transaksi', label: 'Transaksi', ikon: 'transaksi' },
+  { ke: '/kategori', label: 'Kategori', ikon: 'kategori' },
 ];
 
 function kelasMenu(aktif) {
   return [
-    'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all duration-200',
-    aktif
-      ? 'bg-lavenders text-ink shadow-lembut'
-      : 'text-inkl hover:bg-white hover:text-ink',
+    'flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium transition-colors',
+    aktif ? 'bg-lavenders text-ink' : 'text-inkl hover:bg-krem hover:text-ink',
   ].join(' ');
 }
 
 function Logo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid h-10 w-10 place-items-center rounded-2xl bg-mint text-lg shadow-tombol">
-        💰
-      </span>
-      <div className="leading-tight">
-        <p className="text-base font-semibold text-ink">Duitku</p>
-        <p className="text-[11px] text-inkl">catatan duit santai</p>
-      </div>
+    <div className="flex items-center gap-2">
+      <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#1A1A19" />
+        <path d="M10 9h6.5a7 7 0 0 1 0 14H10z" fill="none" stroke="#fff" strokeWidth="3" />
+      </svg>
+      <span className="text-[15px] font-semibold tracking-tight text-ink">Duitku</span>
     </div>
   );
 }
@@ -50,7 +47,7 @@ function TombolPulihkan({ className, children, ...props }) {
     }
   };
   return (
-    <label className={`cursor-pointer focus-within:ring-4 focus-within:ring-lavender/25 ${className}`} {...props}>
+    <label className={`cursor-pointer focus-within:ring-2 focus-within:ring-ink/20 ${className}`} {...props}>
       {children}
       <input type="file" accept=".xlsx" className="sr-only" onChange={pilih} />
     </label>
@@ -79,10 +76,12 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       {/* ── Sidebar (desktop) ─────────────────────────────────────────── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col gap-6 border-r border-white/60 bg-white/55 px-5 py-7 backdrop-blur-md md:flex">
-        <Logo />
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col gap-7 border-r border-garis bg-white px-4 py-5 md:flex">
+        <div className="px-1.5">
+          <Logo />
+        </div>
 
-        <nav className="flex flex-col gap-1.5">
+        <nav className="flex flex-col gap-0.5">
           {MENU.map((m) => (
             <NavLink
               key={m.ke}
@@ -90,27 +89,29 @@ export default function Layout() {
               end={m.ke === '/'}
               className={({ isActive }) => kelasMenu(isActive)}
             >
-              <span className="text-base">{m.ikon}</span>
+              <Ikon nama={m.ikon} className="h-[18px] w-[18px]" />
               {m.label}
             </NavLink>
           ))}
         </nav>
 
-        <div className="mt-auto space-y-3">
-          <a href={api.urlExport} onClick={api.onExport} className="tombol-utama w-full" download>
-            ⬇️ Download Excel
+        <div className="mt-auto space-y-2">
+          <a href={api.urlExport} onClick={api.onExport} className="tombol-lembut w-full" download>
+            <Ikon nama="unduh" /> Download Excel
           </a>
           {LOKAL ? (
             <>
-              <TombolPulihkan className="tombol-lembut w-full">⬆️ Pulihkan dari Excel</TombolPulihkan>
+              <TombolPulihkan className="tombol-lembut w-full">
+                <Ikon nama="unggah" /> Pulihkan dari Excel
+              </TombolPulihkan>
               {db && (
                 <button type="button" onClick={() => setAkunBuka(true)} className="tombol-lembut w-full">
-                  {namaAkun ? `👤 ${namaAkun}` : '☁️ Masuk / Daftar'}
+                  <Ikon nama={namaAkun ? 'akun' : 'awan'} /> {namaAkun || 'Masuk / Daftar'}
                 </button>
               )}
-              <p className="px-1 text-[11px] leading-relaxed text-inkl/80">
+              <p className="px-1 pt-2 text-xs leading-relaxed text-inkl">
                 {namaAkun ? (
-                  'Data tersimpan di akunmu & sinkron di semua device.'
+                  'Data tersimpan di akunmu dan sinkron di semua device.'
                 ) : (
                   <>
                     Data cuma tersimpan di browser ini.{db && ' Masuk biar sinkron di HP & laptop.'}{' '}
@@ -120,7 +121,7 @@ export default function Layout() {
               </p>
             </>
           ) : (
-            <p className="px-1 text-[11px] leading-relaxed text-inkl/80">
+            <p className="px-1 pt-2 text-xs leading-relaxed text-inkl">
               Semua catatan tersimpan di <span className="font-medium">data/keuangan.xlsx</span>.
               Bisa dibuka & diedit manual pakai Excel.
             </p>
@@ -129,51 +130,51 @@ export default function Layout() {
       </aside>
 
       {/* ── Konten utama ──────────────────────────────────────────────── */}
-      <div className="md:pl-64">
+      <div className="md:pl-60">
         {/* Topbar mobile */}
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/60 bg-krem/85 px-4 py-3 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-garis bg-[#FAFAF8]/90 px-4 py-2 backdrop-blur-md md:hidden">
           <Logo />
-          <div className="flex gap-2">
+          <div className="flex gap-1">
             {db && (
               <button
                 type="button"
                 onClick={() => setAkunBuka(true)}
-                className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-lg shadow-lembut"
+                className="grid h-11 w-11 place-items-center rounded-lg text-inkl transition-colors hover:bg-krem hover:text-ink"
                 title={namaAkun ? `Akun: ${namaAkun}` : 'Masuk / Daftar'}
                 aria-label={namaAkun ? `Akun: ${namaAkun}` : 'Masuk / Daftar'}
               >
-                {namaAkun ? '👤' : '☁️'}
+                <Ikon nama={namaAkun ? 'akun' : 'awan'} className="h-5 w-5" />
               </button>
             )}
             {LOKAL && (
               <TombolPulihkan
-                className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-lg shadow-lembut"
+                className="grid h-11 w-11 place-items-center rounded-lg text-inkl transition-colors hover:bg-krem hover:text-ink"
                 title="Pulihkan dari Excel"
                 aria-label="Pulihkan dari Excel"
               >
-                ⬆️
+                <Ikon nama="unggah" className="h-5 w-5" />
               </TombolPulihkan>
             )}
             <a
               href={api.urlExport}
               onClick={api.onExport}
               download
-              className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-lg shadow-lembut"
+              className="grid h-11 w-11 place-items-center rounded-lg text-inkl transition-colors hover:bg-krem hover:text-ink"
               title="Download Excel"
               aria-label="Download Excel"
             >
-              ⬇️
+              <Ikon nama="unduh" className="h-5 w-5" />
             </a>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-9">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-6 md:px-10 md:pb-14 md:pt-10">
           <Outlet />
         </main>
       </div>
 
       {/* ── Bottom navigation + FAB (mobile) ──────────────────────────── */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/80 bg-white/90 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(74,64,56,0.06)] backdrop-blur-md md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         <div className="flex items-center justify-around py-1.5">
           {MENU.map((m) => (
             <NavLink
@@ -181,20 +182,18 @@ export default function Layout() {
               to={m.ke}
               end={m.ke === '/'}
               className={({ isActive }) =>
-                `flex w-full flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-medium transition-colors ${
+                `flex w-full flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors ${
                   isActive ? 'text-ink' : 'text-inkl'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
-                  <span
-                    className={`grid h-8 w-12 place-items-center rounded-full text-base transition-colors ${
-                      isActive ? 'bg-lavenders' : ''
-                    }`}
-                  >
-                    {m.ikon}
-                  </span>
+                  <Ikon
+                    nama={m.ikon}
+                    className="h-[22px] w-[22px]"
+                    strokeWidth={isActive ? 2.1 : 1.75}
+                  />
                   {m.label}
                 </>
               )}
@@ -206,9 +205,9 @@ export default function Layout() {
       <button
         type="button"
         onClick={bukaFormBaru}
-        className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-mint px-5 py-3.5 text-sm font-semibold text-white shadow-tombol transition-transform active:scale-95 md:hidden"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-12 items-center gap-1.5 rounded-full bg-ink pl-4 pr-5 text-sm font-medium text-white shadow-naik transition-transform active:scale-95 md:hidden"
       >
-        <span className="text-lg leading-none">＋</span> Catat
+        <Ikon nama="tambah" className="h-5 w-5" /> Catat
       </button>
 
       {db && <AkunForm open={akunBuka} onClose={() => setAkunBuka(false)} nama={namaAkun} />}

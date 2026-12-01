@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
-import { emojiKategori } from '../lib/format.js';
+import { warnaKategori } from '../lib/format.js';
 import Modal from '../components/Modal.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import KategoriForm from '../components/KategoriForm.jsx';
 import { useToast } from '../components/Toast.jsx';
+import Ikon from '../components/Ikon.jsx';
 
 export default function Kategori() {
   const toast = useToast();
@@ -91,39 +92,34 @@ export default function Kategori() {
     <div className="space-y-5">
       <header className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink md:text-2xl">Kategori 🏷️</h1>
-          <p className="mt-1 text-xs text-inkl">
-            Atur nama & warna kategori. Transaksi lama ikut menyesuaikan.
+          <h1 className="judul-halaman">Kategori</h1>
+          <p className="mt-1 text-sm text-inkl">
+            Atur nama dan warna kategori. Transaksi lama ikut menyesuaikan.
           </p>
         </div>
         <button type="button" onClick={bukaTambah} className="tombol-utama">
-          ＋ Kategori
+          <Ikon nama="tambah" /> Kategori
         </button>
       </header>
 
       {/* Tab tipe */}
-      <div className="flex gap-2 rounded-full bg-white p-1.5 shadow-lembut sm:w-fit">
+      <div className="segmen sm:w-fit">
         {['Pengeluaran', 'Pemasukan'].map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 sm:flex-none ${
-              tab === t
-                ? t === 'Pemasukan'
-                  ? 'bg-mint text-white shadow-tombol'
-                  : 'bg-coral text-white shadow-[0_8px_20px_rgba(255,155,133,0.4)]'
-                : 'text-inkl hover:text-ink'
-            }`}
+            aria-pressed={tab === t}
+            className={`segmen-item px-4 ${tab === t ? 'segmen-aktif' : ''}`}
           >
-            {t === 'Pemasukan' ? '💰' : '💸'} {t} ({jumlahPerTipe[t]})
+            {t} <span className="tabular ml-1 text-inkl">{jumlahPerTipe[t]}</span>
           </button>
         ))}
       </div>
 
       {error && (
         <div className="kartu flex items-center justify-between gap-3 p-4 text-sm text-coralink">
-          <span>😕 {error}</span>
+          <span>{error}</span>
           <button type="button" onClick={muat} className="tombol-bahaya">
             Coba lagi
           </button>
@@ -135,54 +131,46 @@ export default function Kategori() {
       ) : terfilter.length === 0 ? (
         <div className="kartu">
           <EmptyState
-            ikon="🏷️"
             judul={`Belum ada kategori ${tab.toLowerCase()}`}
             pesan="Bikin satu dulu biar bisa dipakai saat mencatat transaksi."
             aksi={
               <button type="button" onClick={bukaTambah} className="tombol-utama">
-                ＋ Kategori {tab}
+                <Ikon nama="tambah" /> Kategori {tab.toLowerCase()}
               </button>
             }
           />
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="kartu divide-y divide-garis">
           {terfilter.map((k) => (
-            <li key={k.id} className="kartu group flex items-center gap-3 p-4">
+            <li key={k.id} className="group flex items-center gap-3 py-2 pl-4 pr-2 sm:pl-5 sm:pr-3">
               <span
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg"
-                style={{ backgroundColor: `${k.warna}55` }}
-              >
-                {emojiKategori(k.nama, k.tipe)}
-              </span>
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{ backgroundColor: warnaKategori(k.warna) }}
+              />
+              <p className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{k.nama}</p>
+              <p className="tabular shrink-0 text-xs text-inkl">
+                {k.dipakai > 0 ? `${k.dipakai} transaksi` : 'Belum dipakai'}
+              </p>
 
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-ink">{k.nama}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-inkl">
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: k.warna }}
-                  />
-                  {k.dipakai > 0 ? `${k.dipakai} transaksi` : 'Belum dipakai'}
-                </p>
-              </div>
-
-              <div className="flex shrink-0 gap-1">
+              <div className="flex shrink-0 gap-0.5 sm:opacity-60 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
                 <button
                   type="button"
                   onClick={() => bukaEdit(k)}
-                  className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-krem"
+                  className="tombol-ikon h-11 w-10"
                   title="Edit kategori"
+                  aria-label={`Edit kategori ${k.nama}`}
                 >
-                  ✏️
+                  <Ikon nama="edit" />
                 </button>
                 <button
                   type="button"
                   onClick={() => bukaHapus(k)}
-                  className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-corals"
+                  className="tombol-ikon h-11 w-10 hover:bg-corals hover:text-coralink"
                   title="Hapus kategori"
+                  aria-label={`Hapus kategori ${k.nama}`}
                 >
-                  🗑️
+                  <Ikon nama="hapus" />
                 </button>
               </div>
             </li>
@@ -205,7 +193,7 @@ export default function Kategori() {
         judul={`Hapus kategori "${akanHapus?.nama ?? ''}"?`}
         subjudul={
           akanHapus?.dipakai > 0
-            ? 'Kategori ini masih dipakai. Pindahkan transaksinya dulu ya.'
+            ? 'Kategori ini masih dipakai. Pindahkan transaksinya dulu.'
             : 'Kategori ini belum dipakai transaksi mana pun.'
         }
         lebar="md:max-w-md"
@@ -214,13 +202,16 @@ export default function Kategori() {
           <div className="space-y-4">
             {akanHapus.dipakai > 0 ? (
               <>
-                <div className="rounded-2xl bg-kunings p-4 text-sm text-amberink">
-                  ⚠️ Ada <b>{akanHapus.dipakai} transaksi</b> yang masih pakai kategori ini.
+                <div className="flex gap-2.5 rounded-lg bg-kunings p-4 text-sm text-amberink">
+                  <Ikon nama="peringatan" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                  Ada <b>{akanHapus.dipakai} transaksi</b> yang masih pakai kategori ini.
                   Pilih kategori tujuan biar catatannya nggak hilang.
+                  </span>
                 </div>
 
                 {tujuanPindah.length === 0 ? (
-                  <p className="rounded-2xl bg-corals px-4 py-3 text-sm text-coralink">
+                  <p className="rounded-lg bg-corals px-4 py-3 text-sm text-coralink">
                     Belum ada kategori {akanHapus.tipe.toLowerCase()} lain. Bikin kategori baru
                     dulu, baru hapus yang ini.
                   </p>
@@ -238,7 +229,7 @@ export default function Kategori() {
                       <option value="">— pilih kategori —</option>
                       {tujuanPindah.map((k) => (
                         <option key={k.id} value={k.id}>
-                          {emojiKategori(k.nama, k.tipe)} {k.nama}
+                          {k.nama}
                         </option>
                       ))}
                     </select>
@@ -246,7 +237,7 @@ export default function Kategori() {
                 )}
               </>
             ) : (
-              <p className="rounded-2xl bg-white p-4 text-sm text-inkl shadow-lembut">
+              <p className="rounded-lg border border-garis bg-white p-4 text-sm text-inkl">
                 Setelah dihapus, kategori ini nggak bisa dipakai lagi saat mencatat transaksi.
               </p>
             )}
@@ -265,7 +256,7 @@ export default function Kategori() {
                 disabled={
                   sedangHapus || (akanHapus.dipakai > 0 && (!pindahKe || tujuanPindah.length === 0))
                 }
-                className="tombol flex-1 bg-coral text-white hover:brightness-105"
+                className="tombol flex-1 bg-coral text-white hover:bg-coralink"
               >
                 {sedangHapus ? 'Menghapus…' : 'Ya, hapus'}
               </button>

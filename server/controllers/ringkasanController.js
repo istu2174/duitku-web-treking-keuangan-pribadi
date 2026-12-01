@@ -88,7 +88,10 @@ export async function ringkasan(req, res, next) {
       .slice(0, 5)
       .map(({ _urutan, ...t }) => ({
         ...t,
-        warna: warnaKategori.get(t.kategori.toLowerCase()) || '#D9D2E9',
+        // Pemasukan juga perlu warnanya, jadi cari per tipe (nama bisa sama, mis. "Lainnya")
+        warna:
+          kategori.find((k) => k.tipe === t.tipe && k.nama.toLowerCase() === t.kategori.toLowerCase())
+            ?.warna || '#D9D2E9',
       }));
 
     res.json({

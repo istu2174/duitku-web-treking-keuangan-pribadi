@@ -7,19 +7,19 @@ const HEADER_KATEGORI = ['id', 'nama', 'tipe', 'warna'];
 
 /** Kategori bawaan saat file Excel pertama kali dibuat */
 export const KATEGORI_DEFAULT = [
-  { nama: 'Gaji', tipe: 'Pemasukan', warna: '#7ED6B5' },
-  { nama: 'Uang Saku', tipe: 'Pemasukan', warna: '#A8E6CF' },
-  { nama: 'Freelance', tipe: 'Pemasukan', warna: '#B8A9F0' },
-  { nama: 'Bonus', tipe: 'Pemasukan', warna: '#FFD97D' },
-  { nama: 'Lainnya', tipe: 'Pemasukan', warna: '#CDEAC0' },
-  { nama: 'Makan & Minum', tipe: 'Pengeluaran', warna: '#FF9B85' },
-  { nama: 'Transport', tipe: 'Pengeluaran', warna: '#FFC9A9' },
-  { nama: 'Belanja', tipe: 'Pengeluaran', warna: '#FFB4A2' },
-  { nama: 'Tagihan', tipe: 'Pengeluaran', warna: '#B8A9F0' },
-  { nama: 'Hiburan', tipe: 'Pengeluaran', warna: '#FFD97D' },
-  { nama: 'Kesehatan', tipe: 'Pengeluaran', warna: '#9BD9C6' },
-  { nama: 'Pendidikan', tipe: 'Pengeluaran', warna: '#A5C8F0' },
-  { nama: 'Lainnya', tipe: 'Pengeluaran', warna: '#D9D2E9' },
+  { nama: 'Gaji', tipe: 'Pemasukan', warna: '#10B981' },
+  { nama: 'Uang Saku', tipe: 'Pemasukan', warna: '#14B8A6' },
+  { nama: 'Freelance', tipe: 'Pemasukan', warna: '#475569' },
+  { nama: 'Bonus', tipe: 'Pemasukan', warna: '#F59E0B' },
+  { nama: 'Lainnya', tipe: 'Pemasukan', warna: '#84CC16' },
+  { nama: 'Makan & Minum', tipe: 'Pengeluaran', warna: '#F97316' },
+  { nama: 'Transport', tipe: 'Pengeluaran', warna: '#3B82F6' },
+  { nama: 'Belanja', tipe: 'Pengeluaran', warna: '#F43F5E' },
+  { nama: 'Tagihan', tipe: 'Pengeluaran', warna: '#475569' },
+  { nama: 'Hiburan', tipe: 'Pengeluaran', warna: '#F59E0B' },
+  { nama: 'Kesehatan', tipe: 'Pengeluaran', warna: '#06B6D4' },
+  { nama: 'Pendidikan', tipe: 'Pengeluaran', warna: '#0EA5E9' },
+  { nama: 'Lainnya', tipe: 'Pengeluaran', warna: '#A8A29E' },
 ];
 
 export function tulisSheets(wb, { transaksi, kategori }) {

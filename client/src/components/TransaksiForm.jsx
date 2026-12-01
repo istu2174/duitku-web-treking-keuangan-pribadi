@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Modal from './Modal.jsx';
 import NominalInput from './NominalInput.jsx';
 import { api } from '../lib/api.js';
-import { emojiKategori, hariIni } from '../lib/format.js';
+import { hariIni } from '../lib/format.js';
 import { useToast } from './Toast.jsx';
 
 const TIPE = ['Pemasukan', 'Pengeluaran'];
@@ -71,7 +71,7 @@ export default function TransaksiForm({ open, onClose, transaksi, kategoriList, 
         toast.sukses('Transaksi sudah diperbarui.');
       } else {
         await api.tambahTransaksi(body);
-        toast.sukses('Transaksi tersimpan. Mantap! 🎉');
+        toast.sukses('Transaksi tersimpan.');
       }
       onSimpan?.();
       onClose?.();
@@ -87,25 +87,23 @@ export default function TransaksiForm({ open, onClose, transaksi, kategoriList, 
       open={open}
       onClose={onClose}
       judul={modeEdit ? 'Edit transaksi' : 'Catat transaksi baru'}
-      subjudul={modeEdit ? 'Ubah datanya kalau ada yang keliru.' : 'Nggak sampai 30 detik, janji.'}
+      subjudul={modeEdit ? 'Ubah datanya kalau ada yang keliru.' : 'Cukup tanggal, kategori, dan nominal.'}
     >
       <form onSubmit={simpan} className="space-y-4">
         {/* Pilih tipe */}
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white p-1.5 shadow-lembut">
+        <div className="segmen">
           {TIPE.map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => gantiTipe(t)}
-              className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                tipe === t
-                  ? t === 'Pemasukan'
-                    ? 'bg-mint text-white shadow-tombol'
-                    : 'bg-coral text-white shadow-[0_8px_20px_rgba(255,155,133,0.45)]'
-                  : 'text-inkl hover:text-ink'
-              }`}
+              aria-pressed={tipe === t}
+              className={`segmen-item flex items-center justify-center gap-2 py-2 ${tipe === t ? 'segmen-aktif' : ''}`}
             >
-              {t === 'Pemasukan' ? '💰 Pemasukan' : '💸 Pengeluaran'}
+              <span
+                className={`h-2 w-2 rounded-full ${t === 'Pemasukan' ? 'bg-mint' : 'bg-coral'}`}
+              />
+              {t}
             </button>
           ))}
         </div>
@@ -137,7 +135,7 @@ export default function TransaksiForm({ open, onClose, transaksi, kategoriList, 
             {opsiKategori.length === 0 && <option value="">Belum ada kategori</option>}
             {opsiKategori.map((k) => (
               <option key={k.id} value={k.nama}>
-                {emojiKategori(k.nama, k.tipe)} {k.nama}
+                {k.nama}
               </option>
             ))}
           </select>
@@ -152,7 +150,7 @@ export default function TransaksiForm({ open, onClose, transaksi, kategoriList, 
 
         <div>
           <label className="label" htmlFor="catatan">
-            Catatan <span className="font-normal text-inkl/60">(opsional)</span>
+            Catatan <span className="font-normal text-inkl">(opsional)</span>
           </label>
           <input
             id="catatan"
@@ -166,10 +164,10 @@ export default function TransaksiForm({ open, onClose, transaksi, kategoriList, 
         </div>
 
         {error && (
-          <p className="rounded-2xl bg-corals px-4 py-3 text-sm text-coralink">{error}</p>
+          <p className="rounded-lg bg-corals px-4 py-3 text-sm text-coralink">{error}</p>
         )}
 
-        <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-white/70 bg-krem/95 px-5 pb-1 pt-3 backdrop-blur md:-mx-6 md:px-6">
+        <div className="sticky bottom-0 -mx-5 flex gap-2 border-t border-garis bg-white px-5 pb-1 pt-4 md:-mx-6 md:px-6">
           <button type="button" onClick={onClose} className="tombol-lembut flex-1">
             Batal
           </button>
